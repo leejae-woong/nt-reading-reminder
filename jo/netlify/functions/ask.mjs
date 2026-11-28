@@ -1,4 +1,5 @@
 // 말씀 동행 · 말씀곁에서: 성경 읽기 동반자 (조원용 사이트)
+// (Netlify 환경 변수를 바꾸면 다시 배포해야 새 값을 읽는다 · 2026-11-29 API 키 교체)
 // 사이트에서 보낸 질문을 Claude API로 전달하고, 답변을 글자 단위로 흘려보낸다(스트리밍).
 // 필요한 환경 변수 (Netlify → Site configuration → Environment variables)
 //   ANTHROPIC_API_KEY : Claude API 키
