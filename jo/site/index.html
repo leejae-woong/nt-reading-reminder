@@ -404,6 +404,41 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
   #vPlans>.ptitle,#vPlans>.tipcard{grid-column:1/-1}
   #planCards{display:contents}
 }
+/* 큐티 */
+.qt-head{display:flex;flex-direction:column;gap:6px}
+.qt-plan{font-size:12.5px;color:var(--blue-deep);background:var(--blue-soft);border-radius:99px;padding:4px 11px;align-self:flex-start;font-weight:600}
+.qt-ref{margin:0;font-family:var(--f-serif);font-size:30px;line-height:1.3;color:var(--blue-deep);word-break:keep-all}
+.qt-date{font-size:13px;color:var(--muted)}
+.qt-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--blue-soft);border-radius:99px;padding:4px;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:3;box-shadow:0 6px 16px -10px rgba(47,94,149,.35)}
+.qt-seg button{appearance:none;border:0;background:transparent;border-radius:99px;padding:10px 8px;font-size:15px;color:var(--muted);cursor:pointer;font-weight:600}
+.qt-seg button[aria-pressed="true"]{background:var(--surface);color:var(--blue-deep);box-shadow:0 2px 6px rgba(31,45,61,.08)}
+.qt-grid{display:flex;flex-direction:column;gap:16px}
+.qt-text{gap:0}
+.qt-text .chh{font-family:var(--f-serif);font-weight:700;color:var(--blue-deep);font-size:15px;margin:2px 0 10px}
+.qv{margin:0;font-family:var(--f-serif);font-size:18px;line-height:1.85;color:var(--ink);word-break:keep-all;padding:3px 0}
+.qv sup{font-family:var(--f-sans);font-size:11px;font-weight:700;color:var(--gold);margin-right:6px;vertical-align:.35em}
+.qt-src{font-size:12px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.qt-note{gap:18px}
+.qn-sum{margin:0;font-family:var(--f-serif);font-size:18px;line-height:1.7;color:var(--blue-deep);word-break:keep-all;background:var(--blue-mist);border-radius:16px;padding:14px 16px}
+.qn-h{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:0}
+.qn-flow{display:flex;flex-direction:column;gap:14px}
+.qn-step{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px}
+.qn-step .rg{font-size:12px;font-weight:700;color:var(--gold);padding-top:3px;white-space:nowrap}
+.qn-step b{display:block;font-family:var(--f-serif);font-size:16px;color:var(--ink);margin-bottom:3px;word-break:keep-all}
+.qn-step p{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink);word-break:keep-all}
+.qn-q{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.qn-q li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.6;word-break:keep-all}
+.qn-pray{margin:0;font-family:var(--f-serif);font-size:16px;line-height:1.75;color:var(--ink);border-left:3px solid var(--gold);padding:2px 0 2px 14px;word-break:keep-all}
+.qn-ai{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+.qt-act{display:grid;grid-template-columns:1fr;gap:10px}
+.backrow{display:flex}
+@media (min-width:960px){
+  .qt-seg{display:none}
+  .qt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .qt-grid>[hidden]{display:flex!important}
+  .qt-text{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+  .qt-ref{font-size:36px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -418,10 +453,11 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
       <button type="button" data-v="dash"><span>대시보드</span></button>
       <button type="button" data-v="ask"><span>말씀곁에서</span></button>
       <button type="button" data-v="pray"><span>기도제목</span></button>
-      <button type="button" data-v="plans"><span>읽기표</span></button>
+      <button type="button" data-v="qt"><span>큐티</span></button>
     </nav>
     <div class="top-r">
       <button class="whobtn" type="button" id="whoBtn" hidden></button>
+      <button class="iconbtn off" type="button" id="planBtn" aria-label="읽기표 설정"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg></button>
       <button class="iconbtn" type="button" id="bellBtn" aria-label="알림 설정"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
     </div>
   </header>
@@ -490,8 +526,24 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
     </div>
   </main>
 
-  <!-- 읽기표 -->
+  <!-- 큐티 -->
+  <main class="view" id="vQt" hidden>
+    <div class="qt-head">
+      <span class="qt-plan">오늘의 큐티 · 매일성경 순</span>
+      <h1 class="qt-ref" id="qtRef">불러오는 중…</h1>
+      <span class="qt-date" id="qtDate"></span>
+    </div>
+    <div class="qt-seg" role="group" aria-label="보기"><button type="button" id="qtTabText" aria-pressed="true">본문</button><button type="button" id="qtTabNote" aria-pressed="false">해설</button></div>
+    <div class="qt-grid">
+      <section class="card qt-text" id="qtText" aria-label="본문"></section>
+      <section class="card qt-note" id="qtNote" aria-label="해설" hidden></section>
+    </div>
+    <div class="qt-act"><button class="btn line" type="button" id="qtAsk">이 본문으로 말씀곁에서 더 묻기</button></div>
+  </main>
+
+  <!-- 읽기표 (위쪽 설정 버튼으로 연다) -->
   <main class="view" id="vPlans" hidden>
+    <div class="backrow"><button class="linkbtn" type="button" id="plansBack">‹ 홈으로</button></div>
     <h1 class="ptitle">어떻게 읽을까<small>믿음의 선배들이 만든 성경 읽는 순서예요. 목적이 다르니 나에게 맞는 걸 골라요.</small></h1>
     <section class="tipcard"><b>새 책을 시작할 때</b><p>처음 펼치는 책이라면 <b>말씀곁에서 → 성경 묻기 → 한 번에 정리</b>로 그 책이 왜 쓰였는지, 무엇을 두고 읽으면 좋은지 먼저 보고 읽어요. 숲을 보고 나무를 보면 훨씬 잘 들어와요.</p><button type="button" class="cta" id="tipAsk">말씀곁에서 열기</button></section>
     <div class="view" id="planCards" style="gap:16px"></div>
@@ -519,7 +571,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
   <button type="button" data-v="dash"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>대시보드</button>
   <button type="button" data-v="ask"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>말씀곁에서</button>
   <button type="button" data-v="pray"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>기도제목</button>
-  <button type="button" data-v="plans"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg>읽기표</button>
+  <button type="button" data-v="qt"><svg viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0"/><path d="M12 5v3M4.9 9.6l2 1.5M19.1 9.6l-2 1.5"/></svg>큐티</button>
 </nav></div>
 
 <script src="plans.js"></script>
@@ -666,18 +718,53 @@ function progress(m){
 }
 
 // ---------- 화면 전환 ----------
-const VIEWS={home:"vHome",dash:"vDash",ask:"vAsk",pray:"vPray",plans:"vPlans"};
+const VIEWS={home:"vHome",dash:"vDash",ask:"vAsk",pray:"vPray",qt:"vQt",plans:"vPlans"};
 function go(v){view=VIEWS[v]?v:"home";try{history.replaceState(null,"","#"+(view==="home"?"":view))}catch(e){}render();$("app").scrollTop=0}
 function render(){
   const nd=ymd(new Date());if(nd!==TODAY){TODAY=nd}
   for(const k in VIEWS)$(VIEWS[k]).hidden=k!==view;
   document.querySelectorAll("[data-v]").forEach(b=>{b.classList.toggle("on",b.dataset.v===view);b.setAttribute("aria-current",b.dataset.v===view?"page":"false")});
+  $("planBtn").classList.toggle("on",view==="plans");
   renderWho();$("bellBtn").classList.toggle("on",pushStatus==="on");$("bellBtn").classList.toggle("off",pushStatus==="checking"||pushStatus==="unsupported");
-  if(view==="home")renderHome();else if(view==="dash")renderDash();else if(view==="ask")renderAsk();else if(view==="pray")renderPray();else renderPlans();
+  if(view==="home")renderHome();else if(view==="dash")renderDash();else if(view==="ask")renderAsk();else if(view==="pray")renderPray();else if(view==="qt")renderQt();else renderPlans();
   if(sheetMode)renderSheet();
 }
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("brandBtn").onclick=()=>go("home");
+$("planBtn").onclick=()=>go(view==="plans"?"home":"plans");
+$("plansBack").onclick=()=>go("home");
+
+// ---------- 큐티 ----------
+// 오늘 매일성경 순 본문 위치 + 개역한글 본문 + AI 해설을 서버 기능(/api/qt)에서 받는다. 해설은 하루 한 번만 만들어 저장해 둔다.
+let qt=null,qtState="idle",qtTab=lsGet("jo-qt-tab")||"text";
+async function loadQt(){
+  if(qtState==="loading")return;qtState="loading";
+  try{const r=await fetch("/api/qt?date="+TODAY);if(!r.ok)throw new Error(r.status);qt=await r.json();qtState="ok"}
+  catch(e){qtState="error"}
+  if(view==="qt")renderQt();
+}
+function qtSetTab(t){qtTab=t;lsSet("jo-qt-tab",t);$("qtTabText").setAttribute("aria-pressed",t==="text");$("qtTabNote").setAttribute("aria-pressed",t==="note");$("qtText").hidden=t!=="text";$("qtNote").hidden=t!=="note"}
+$("qtTabText").onclick=()=>{qtSetTab("text");$("app").scrollTo({top:0,behavior:"smooth"})};
+$("qtTabNote").onclick=()=>{qtSetTab("note");$("app").scrollTo({top:0,behavior:"smooth"})};
+function renderQt(){
+  qtSetTab(qtTab);
+  if(!qt||qt.date!==TODAY){if(qtState!=="loading")loadQt();
+    $("qtRef").textContent=qtState==="error"?"오늘 본문을 불러오지 못했어요":"불러오는 중…";$("qtDate").textContent="";
+    $("qtText").innerHTML=qtState==="error"?'<p class="note">잠시 후 다시 열어주세요.</p>':'<p class="note">본문을 가져오고 있어요</p>';$("qtNote").innerHTML="";$("qtAsk").hidden=true;return}
+  const d=parseD(qt.date);
+  $("qtRef").textContent=qt.ref;$("qtDate").textContent=(d.getMonth()+1)+"월 "+d.getDate()+"일 "+WD[d.getDay()]+"요일";
+  let h="",lastC=null;const multi=new Set(qt.verses.map(v=>v.c)).size>1;
+  for(const v of qt.verses){if(multi&&v.c!==lastC){h+='<div class="chh">'+v.c+'장</div>';lastC=v.c}h+='<p class="qv"><sup>'+v.v+'</sup>'+esc(v.t)+'</p>'}
+  $("qtText").innerHTML=h+'<p class="qt-src">성경전서 '+esc(qt.version||"개역한글")+' · 대한성서공회</p>';
+  const n=qt.notes||{};
+  $("qtNote").innerHTML=(n.summary?'<p class="qn-sum">'+esc(n.summary)+'</p>':"")+
+    (n.flow&&n.flow.length?'<h3 class="qn-h">본문 흐름</h3><div class="qn-flow">'+n.flow.map(f=>'<div class="qn-step"><span class="rg">'+esc(f.range)+'</span><div><b>'+esc(f.head)+'</b><p>'+esc(f.text)+'</p></div></div>').join("")+'</div>':"")+
+    (n.questions&&n.questions.length?'<h3 class="qn-h">묵상 질문</h3><ul class="qn-q">'+n.questions.map(q=>'<li>'+esc(q)+'</li>').join("")+'</ul>':"")+
+    (n.prayer?'<h3 class="qn-h">오늘의 기도</h3><p class="qn-pray">'+esc(n.prayer)+'</p>':"")+
+    '<p class="qn-ai">해설은 AI가 쓴 거예요. 성경 본문과 함께 확인해요.</p>';
+  $("qtAsk").hidden=false;
+}
+$("qtAsk").onclick=()=>{if(!qt)return;wSetSrc("paste");$("wPaste").value=qt.ref+"\n"+qt.verses.map(v=>v.c+":"+v.v+" "+v.t).join("\n");go("ask");setTimeout(()=>$("wQ").focus(),50)};
 
 // ---------- 홈 ----------
 function renderVerse(){const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);const[v,r]=VERSES[day%VERSES.length];$("vText").textContent=v;$("vRef").textContent=r}
