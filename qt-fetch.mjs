@@ -33,8 +33,8 @@ if (t.status === "ok") {
   process.exit(0);
 }
 
-// 오늘 본문을 못 가져옴 → 큐티 관리 알림을 켠 조원에게 알리기
-const admins = members.filter(m => m.qtAdmin);
+// 오늘 본문을 못 가져옴 → 큐티 관리자(재웅)에게 알리기
+const admins = members.filter(m => (m.name || "").trim() === (process.env.QT_ADMIN || "재웅"));
 let sent = 0;
 if (admins.length && VAPID_PRIVATE) {
   webpush.setVapidDetails(SITE, VAPID_PUBLIC, VAPID_PRIVATE);
@@ -42,7 +42,7 @@ if (admins.length && VAPID_PRIVATE) {
   for (const m of admins) for (const s of subs.filter(x => x.member === m.id)) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify({ title: "오늘 큐티 본문을 못 가져왔어요", body: "설정 → 큐티 관리에서 오늘 본문 위치를 직접 넣어주세요.", url: SITE + "#settings", tag: "jo-qt-" + today }), { TTL: 6 * 3600 });
+        JSON.stringify({ title: "오늘 큐티 본문을 못 가져왔어요", body: "설정 → 큐티 관리에서 오늘 본문 위치를 직접 넣어주세요.", url: SITE + "#setting", tag: "jo-qt-" + today }), { TTL: 6 * 3600 });
       sent++;
     } catch (e) { console.log(`::warning::${tag} ${m.name} 알림 실패: ${e.statusCode || ""}`); }
   }

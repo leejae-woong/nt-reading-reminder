@@ -577,7 +577,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
 
   <!-- 설정 -->
   <main class="view" id="vSet" hidden>
-    <h1 class="ptitle">설정<small>내 이름, 읽는 순서, 알림, 큐티 본문을 여기서 바꾸고 사용법도 볼 수 있어요</small></h1>
+    <h1 class="ptitle">설정<small>내 이름, 읽는 순서, 알림을 여기서 바꾸고 사용법도 볼 수 있어요</small></h1>
     <section class="card setc">
       <div class="srow"><div><b>내 이름</b><p id="sWhoTxt">이 휴대폰에서 누구로 기록할지 정해요</p></div><button class="btn line sm" type="button" id="sWho">바꾸기</button></div>
     </section>
@@ -590,7 +590,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
       <div class="srow"><div><b>알림</b><p>아침·저녁 9시에 그날 기록이 없을 때만 와요. 조원이 콕 찌르면 그때도 와요.</p></div><button class="btn line sm" type="button" id="sPush">설정</button></div>
       <div class="sstat" id="sPushStat"></div>
     </section>
-    <section class="card setc" id="sQt">
+    <section class="card setc" id="sQt" hidden>
       <b>큐티 관리</b>
       <p>큐티 탭의 본문 위치는 매일 새벽 성서유니온 「매일성경 순」에서 자동으로 가져와요. 못 가져왔거나 틀린 날에만 여기서 직접 넣어요.</p>
       <div class="sstat" id="sQtStat"></div>
@@ -603,7 +603,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.55}
           <p class="note">바꾸면 그날 해설도 새 본문으로 다시 만들어요.</p>
         </div>
       </details>
-      <div class="srow"><div><b style="font-size:14.5px">못 가져온 날 나에게 알림</b><p>자동으로 못 가져오면 이 휴대폰으로 알려줘요. 관리하는 사람만 켜주세요.</p></div><button class="btn line sm" type="button" id="sQtAdmin">켜기</button></div>
+      <p class="note">재웅만 보이는 칸이에요. 자동으로 못 가져온 날엔 재웅 휴대폰으로 알림이 가요.</p>
     </section>
     <section class="card setc">
       <b>사용법</b>
@@ -863,7 +863,7 @@ function renderQt(){
     const miss=qtState==="missing"||qtState==="error";
     $("qtRef").textContent=miss?"오늘 본문을 아직 못 가져왔어요":"불러오는 중…";$("qtDate").textContent="";$("qtAct").hidden=true;$("qtNote").innerHTML="";
     $("qtText").className="card qt-text"+(miss?" qt-empty":"");
-    $("qtText").innerHTML=miss?'<b>잠시 후 다시 열어주세요</b><p class="note">본문 위치는 매일 새벽 자동으로 올라와요. 계속 안 보이면 관리하는 사람이 <b>설정 → 큐티 관리</b>에서 직접 넣을 수 있어요.</p><button class="btn line sm" type="button" id="qtToSet">설정 열기</button>':'<p class="note">본문을 가져오고 있어요</p>';
+    $("qtText").innerHTML=miss?'<b>잠시 후 다시 열어주세요</b><p class="note">본문 위치는 매일 새벽 자동으로 올라와요. 계속 안 보이면 재웅이 직접 넣어줄 거예요.</p>'+(isQtAdmin(meM())?'<button class="btn line sm" type="button" id="qtToSet">설정 열기</button>':'')+'':'<p class="note">본문을 가져오고 있어요</p>';
     if($("qtToSet"))$("qtToSet").onclick=()=>go("setting");
     return}
   const d=parseD(qtDay.date);$("qtText").className="card qt-text";
@@ -896,17 +896,18 @@ $("qtAsk").onclick=()=>{if(!qtDay||!qtBooks[qtDay.b])return;const book=qtBooks[q
 
 // ---------- 설정 ----------
 const PUSH_TXT={on:["ok","알림이 켜져 있어요"],off:["","알림이 꺼져 있어요. 설정을 눌러 켜주세요"],denied:["bad","알림이 차단돼 있어요. 설정을 눌러 방법을 확인해요"],needsInstall:["","홈 화면에 설치해야 알림을 받을 수 있어요"],unsupported:["","이 브라우저는 알림을 지원하지 않아요"],checking:["","확인하는 중…"]};
+const QT_ADMIN="재웅";const isQtAdmin=m=>!!m&&m.name.trim()===QT_ADMIN;
 function renderSet(){
   const m=meM(),P=m&&PLANS[m.plan];
   $("sWhoTxt").textContent=m?"지금 "+m.name+"(으)로 기록하고 있어요":"이 휴대폰에서 누구로 기록할지 정해요";$("sWho").textContent=m?"바꾸기":"고르기";
   const pr=m&&progress(m);$("sPlanTxt").textContent=P?P.name+(pr&&pr.sub?" · "+pr.sub:""):"아직 고르지 않았어요";$("sPlan").textContent=P?"바꾸기":"고르기";
   const ps=PUSH_TXT[pushStatus]||PUSH_TXT.checking;$("sPushStat").innerHTML='<i class="'+ps[0]+'"></i>'+esc(ps[1]);
   if(qtState==="idle")loadQtDay();
+  $("sQt").hidden=!isQtAdmin(m);if($("sQt").hidden)return;
   $("sQtStat").innerHTML=qtDay&&qtDay.date===TODAY?'<i class="ok"></i>오늘 본문: '+esc(qtDay.ref)+(qtDay.source==="manual"?" (직접 넣음)":" (자동)"):qtState==="missing"||qtState==="error"?'<i class="bad"></i>오늘 본문을 아직 못 가져왔어요':'<i></i>확인하는 중…';
   if(!$("sQtDate").value)$("sQtDate").value=TODAY;
   if(!$("sQtCode").value)$("sQtCode").value=lsGet("jo-code");
   if((qtState==="missing"||qtState==="error")&&!$("sQtFix").open)$("sQtFix").open=true;
-  $("sQtAdmin").textContent=m&&m.qtAdmin?"끄기":"켜기";$("sQtAdmin").disabled=!m;
 }
 $("sWho").onclick=()=>openSheet("who");
 $("sPlan").onclick=()=>{if(!meM())return toast("내 이름을 먼저 골라주세요");openSheet("pick")};
@@ -921,9 +922,6 @@ $("sQtSave").onclick=async()=>{
     lsSet("jo-code",code);$("sQtRef").value="";toast(j.ref+"(으)로 바꿨어요");if(date===TODAY){qtDay=j;qtState="ok"}render()}
   catch(e){toast(e.message||"바꾸지 못했어요")}
   $("sQtSave").disabled=false};
-$("sQtAdmin").onclick=async()=>{const m=meM();if(!m)return;const on=!m.qtAdmin;
-  if(on&&pushStatus!=="on")toast("이 휴대폰 알림도 켜야 받을 수 있어요");
-  const{id,...rest}=m;try{await col("members").doc(id).set({...rest,qtAdmin:on});toast(on?"못 가져온 날 알려줄게요":"관리 알림을 껐어요")}catch(e){toast("저장하지 못했어요")}};
 
 // ---------- 홈 ----------
 function renderVerse(){const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);const[v,r]=VERSES[day%VERSES.length];$("vText").textContent=v;$("vRef").textContent=r}
