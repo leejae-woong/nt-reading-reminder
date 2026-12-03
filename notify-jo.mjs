@@ -73,7 +73,11 @@ const addDay = (d, n) => { const x = new Date(Date.UTC(+d.slice(0, 4), +d.slice(
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 const readOn = d => new Set(logs.filter(l => l.date === d).map(l => l.member));
 function streakUntilYesterday(id) { let d = addDay(TODAY, -1), n = 0; const s = new Set(logs.filter(l => l.member === id).map(l => l.date)); while (s.has(d) && n < 3650) { n++; d = addDay(d, -1); } return n; }
+// 매일성경 큐티로 읽는 조원에게는 오늘 큐티 본문을 알려준다 (새벽에 미리 저장된 것)
+let qtRef = "";
+try { const r = await fetch(`${BASE}/jo_qt/${TODAY}`); if (r.ok) { const d = await r.json(); qtRef = decode((d.fields || {}).ref) || ""; } } catch (_) {}
 function nextLabel(m) {
+  if (m.plan === "qt") return qtRef;
   if (m.plan === "free") { // 자유롭게 읽기: 마지막 기록 다음 장
     const last = logs.filter(l => l.member === m.id && l.plan === "free").sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt))[0];
     const r = last && /^f(\d+)-(\d+)$/.exec((last.items || [])[0] || "");
