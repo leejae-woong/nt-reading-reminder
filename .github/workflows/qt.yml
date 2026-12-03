@@ -1,0 +1,28 @@
+name: 큐티 본문 준비
+
+# 말씀 동행 큐티: 매일 새벽 「매일성경 순」 본문 위치를 미리 가져오고, 필요하면 AI 해설도 미리 만든다.
+# 못 가져온 날은 실행이 실패로 남고(GitHub 메일), 큐티 관리 알림을 켠 조원에게 푸시가 간다.
+on:
+  schedule:
+    - cron: "50 19 * * *"   # 한국 04:50
+    - cron: "20 21 * * *"   # 한국 06:20 (백업. 이미 준비됐으면 바로 끝남)
+  workflow_dispatch:
+
+concurrency:
+  group: qt
+  cancel-in-progress: false
+
+jobs:
+  qt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: node qt-fetch.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
